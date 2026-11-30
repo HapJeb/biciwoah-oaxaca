@@ -1,0 +1,26 @@
+<%- include('partials/header') %>
+<h1>Administración</h1>
+<%- include('partials/admin_nav') %>
+<div class="grid cols-2">
+  <section>
+    <h2 style="margin-top:0">Tipos de bicicleta</h2>
+    <div class="tabla-wrap"><table><thead><tr><th>Tipo</th><th>Descripción</th><th class="num">Bicis</th><th></th></tr></thead><tbody>
+      <% tipos.forEach(function (t) { %><tr><td><strong><%= t.nombre_tipo %></strong><%= t.es_electrica === 'S' ? ' ⚡' : '' %></td><td><%= t.descripcion %><br><span class="muted"><%= t.uso_sugerido || '' %> <%= t.edad_estatura_rec ? '· ' + t.edad_estatura_rec : '' %></span></td><td class="num"><%= t.bicis %></td>
+        <td><a class="btn chico claro" href="/admin/tipos?editar=<%= t.id %>">Editar</a></td></tr><% }) %>
+    </tbody></table></div>
+  </section>
+  <section class="card">
+    <h2 style="margin-top:0"><%= sel ? 'Editar «' + sel.nombre_tipo + '»' : 'Nuevo tipo' %></h2>
+    <%- include('partials/errores', { errores: errores }) %>
+    <form method="post" action="<%= sel ? '/admin/tipos/' + sel.id : '/admin/tipos' %>" class="stack" novalidate>
+      <div class="campo"><label for="nombre_tipo">Nombre</label><input id="nombre_tipo" name="nombre_tipo" maxlength="30" value="<%= v.nombre_tipo %>" required></div>
+      <div class="campo"><label for="descripcion">Descripción</label><textarea id="descripcion" name="descripcion" rows="2" maxlength="250" required><%= v.descripcion %></textarea></div>
+      <div class="campo"><label for="uso_sugerido">Uso sugerido</label><input id="uso_sugerido" name="uso_sugerido" maxlength="150" value="<%= v.uso_sugerido %>"></div>
+      <div class="campo"><label for="edad_estatura_rec">Edad o estatura recomendada</label><input id="edad_estatura_rec" name="edad_estatura_rec" maxlength="100" value="<%= v.edad_estatura_rec %>"></div>
+      <label class="check"><input type="checkbox" name="es_electrica" <%= v.es_electrica ? 'checked' : '' %>> Con asistencia eléctrica</label>
+      <div class="acciones"><button class="btn" type="submit"><%= sel ? 'Guardar cambios' : 'Crear tipo' %></button><% if (sel) { %><a class="btn claro" href="/admin/tipos">Cancelar</a><% } %></div>
+    </form>
+    <p class="muted">El depósito y los precios se definen en <a href="/admin/tarifas">Tarifas</a>.</p>
+  </section>
+</div>
+<%- include('partials/footer') %>

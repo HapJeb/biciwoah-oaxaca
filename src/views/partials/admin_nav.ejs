@@ -1,0 +1,5 @@
+<nav class="sub-tabs" aria-label="Administración">
+  <% [['tablero', '/admin', 'Tablero y reportes'], ['bicicletas', '/admin/bicicletas', 'Bicicletas'], ['tipos', '/admin/tipos', 'Tipos'], ['tarifas', '/admin/tarifas', 'Tarifas'], ['temporadas', '/admin/temporadas', 'Temporadas'], ['sucursales', '/admin/sucursales', 'Sucursales'], ['usuarios', '/admin/usuarios', 'Usuarios']].forEach(function (t) { %>
+    <a href="<%= t[1] %>" class="<%= seccion === t[0] ? 'active' : '' %>"><%= t[2] %></a>
+  <% }) %>
+</nav>

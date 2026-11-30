@@ -1,0 +1,10 @@
+<%- include('partials/header') %>
+<p><a href="/taller">← Taller</a></p>
+<h1>Revisión periódica · <%= b.codigo_inventario %></h1>
+<p class="muted"><%= b.nombre_tipo %> · <%= b.marca %> <%= b.modelo %> · <%= b.sucursal %> · estado actual: <%= b.estado %>. Se registra cada 15 días aunque la bicicleta no se haya rentado.</p>
+<%- include('partials/errores', { errores: errores }) %>
+<form method="post" action="/taller/revision/<%= b.id_bicicleta %>" class="stack" novalidate>
+  <%- include('partials/checklist', { b: b, v: v }) %>
+  <div class="acciones"><button class="btn" type="submit">Registrar revisión</button><a class="btn claro" href="/taller">Cancelar</a></div>
+</form>
+<%- include('partials/footer') %>

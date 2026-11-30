@@ -1,0 +1,31 @@
+<%- include('partials/header') %>
+<section class="hero">
+  <h1><%= brand.eslogan %></h1>
+  <p>Renta bicicletas urbanas, de montaña, de ruta, eléctricas, tándem e infantiles en el Centro Histórico, El Llano y Jalatlaco. Reserva en línea desde antes de llegar a Oaxaca.</p>
+  <div class="acciones">
+    <a class="btn" style="background:var(--maiz);color:var(--tinta)" href="/reservar">Reservar ahora</a>
+    <a class="btn claro" href="/catalogo">Ver catálogo y tarifas</a>
+  </div>
+</section>
+
+<h2>Así de fácil</h2>
+<ol class="pasos" style="margin-bottom:32px">
+  <li><strong>Busca</strong><br>Elige fechas, horario, tipo de bicicleta y sucursal.</li>
+  <li><strong>Cotiza y reserva</strong><br>Ves el desglose: tarifa, temporada, anticipo y depósito.</li>
+  <li><strong>Paga el anticipo</strong><br>30 % del total para confirmar. Descarga tu comprobante.</li>
+  <li><strong>Recoge y pedalea</strong><br>Devuélvela en la sucursal que más te convenga.</li>
+</ol>
+
+<h2>Nuestras bicicletas</h2>
+<div class="grid cols-3" style="margin-bottom:32px">
+  <% tipos.forEach(function (t) { %><%- include('partials/tipo_card', { t: t }) %><% }) %>
+</div>
+
+<h2>Sucursales</h2>
+<div class="grid cols-3">
+  <% sucursales.forEach(function (s) { %>
+    <div class="card"><h3><%= s.nombre %></h3><p class="muted"><%= s.barrio_colonia %></p></div>
+  <% }) %>
+</div>
+<p style="margin-top:14px"><a href="/sucursales">Ver direcciones y horarios →</a></p>
+<%- include('partials/footer') %>

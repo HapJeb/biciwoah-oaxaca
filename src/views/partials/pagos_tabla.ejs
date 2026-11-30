@@ -1,0 +1,13 @@
+<% if (!pagos.length) { %>
+  <p class="muted">Sin pagos registrados.</p>
+<% } else { %>
+<div class="tabla-wrap"><table>
+  <thead><tr><th>Fecha</th><th>Concepto</th><th>Método</th><th>Referencia</th><th class="num">Monto</th></tr></thead>
+  <tbody>
+  <% pagos.forEach(function (p) { var egreso = EGRESOS.indexOf(p.concepto) >= 0; %>
+    <tr><td><%= p.fecha_txt %></td><td><%= CONCEPTOS[p.concepto] || p.concepto %></td><td><%= p.metodo_pago %></td><td><%= p.referencia || '—' %></td>
+      <td class="num"><%= egreso ? '−' : '' %><%= money(p.monto) %></td></tr>
+  <% }) %>
+  </tbody>
+</table></div>
+<% } %>

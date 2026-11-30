@@ -1,0 +1,48 @@
+<%- include('partials/header') %>
+<h1>Cotización</h1>
+<p class="muted">Paso 2 de 3 · Revisa el desglose. Aún no se ha creado la reserva.</p>
+<div class="grid cols-2">
+  <section class="card">
+    <h2>Tu renta</h2>
+    <dl class="datos">
+      <dt>Recoger</dt><dd><%= f.inicio.replace('T', ' ') %> · <%= origenNombre %></dd>
+      <dt>Devolver</dt><dd><%= f.fin.replace('T', ' ') %> · <%= destinoNombre %></dd>
+      <dt>Bicicletas</dt><dd><%= cot.lineas.length %></dd>
+      <dt>Temporada</dt><dd><%= cot.temp ? cot.temp.nombre_temporada + ' (+' + cot.pct + ' %)' : 'Temporada regular' %></dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>Resumen de pago</h2>
+    <div class="totales">
+      <div><span>Subtotal</span><span><%= money(cot.subtotal) %></span></div>
+      <% if (cot.incremento > 0) { %><div><span>Incremento por temporada alta</span><span><%= money(cot.incremento) %></span></div><% } %>
+      <div class="grande"><span>Total de la renta</span><span><%= money(cot.total) %></span></div>
+      <div><span>Anticipo para confirmar (30 %)</span><span><%= money(cot.anticipo) %></span></div>
+      <div><span>Saldo a pagar al recoger</span><span><%= money(cot.saldo) %></span></div>
+      <div><span>Depósito en garantía (al recoger, reembolsable)</span><span><%= money(cot.deposito) %></span></div>
+    </div>
+  </section>
+</div>
+
+<h2 style="margin-top:24px">Bicicletas</h2>
+<div class="tabla-wrap"><table>
+  <thead><tr><th>Bicicleta</th><th>Tipo</th><th class="num">Tarifa/hora</th><th class="num">Tarifa/día</th><th class="num">Depósito</th><th class="num">Costo</th></tr></thead>
+  <tbody>
+  <% cot.lineas.forEach(function (l) { %>
+    <tr><td><%= l.marca %> <%= l.modelo %> · <%= l.color %><br><span class="muted"><%= l.codigo_inventario %></span></td><td><%= l.nombre_tipo %></td>
+      <td class="num"><%= money(l.precio_hora) %></td><td class="num"><%= money(l.precio_dia) %></td><td class="num"><%= money(l.deposito_garantia) %></td><td class="num"><%= money(l.costo_total) %></td></tr>
+  <% }) %>
+  </tbody>
+</table></div>
+
+<form method="post" action="/reservar/confirmar" class="acciones" data-confirmar="¿Crear la reserva? Tendrás que pagar el anticipo para confirmarla.">
+  <input type="hidden" name="inicio" value="<%= f.inicio %>">
+  <input type="hidden" name="fin" value="<%= f.fin %>">
+  <input type="hidden" name="tipo" value="<%= f.tipo %>">
+  <input type="hidden" name="origen" value="<%= f.origen %>">
+  <input type="hidden" name="destino" value="<%= f.destino %>">
+  <% cot.ids.forEach(function (id) { %><input type="hidden" name="bicis" value="<%= id %>"><% }) %>
+  <button class="btn" type="submit">Crear reserva y pasar al pago</button>
+  <a class="btn claro" href="/reservar?buscar=1&amp;inicio=<%= encodeURIComponent(f.inicio) %>&amp;fin=<%= encodeURIComponent(f.fin) %>&amp;tipo=<%= f.tipo %>&amp;origen=<%= f.origen %>&amp;destino=<%= f.destino %>">Cambiar selección</a>
+</form>
+<%- include('partials/footer') %>

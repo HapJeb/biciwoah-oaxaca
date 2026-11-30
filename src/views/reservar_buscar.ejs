@@ -1,0 +1,65 @@
+<%- include('partials/header') %>
+<h1>Reservar una bicicleta</h1>
+<p class="muted">Paso 1 de 3 · Elige fechas, tipo y sucursales. Duración de 1 hora a 7 días; hasta 60 días de anticipación.</p>
+<%- include('partials/errores', { errores: errores }) %>
+<form method="get" action="/reservar" class="card stack" novalidate>
+  <input type="hidden" name="buscar" value="1">
+  <div class="fila">
+    <div class="campo"><label for="inicio">Recoger (fecha y hora)</label><input id="inicio" name="inicio" type="datetime-local" step="900" min="<%= ahora %>" value="<%= f.inicio %>" required></div>
+    <div class="campo"><label for="fin">Devolver (fecha y hora)</label><input id="fin" name="fin" type="datetime-local" step="900" min="<%= ahora %>" value="<%= f.fin %>" required></div>
+  </div>
+  <div class="fila">
+    <div class="campo"><label for="tipo">Tipo de bicicleta</label>
+      <select id="tipo" name="tipo"><option value="">Todos los tipos</option>
+        <% tipos.forEach(function (t) { %><option value="<%= t.id %>" <%= String(f.tipo) === String(t.id) ? 'selected' : '' %>><%= t.nombre_tipo %></option><% }) %>
+      </select></div>
+    <div class="campo"><label for="origen">Sucursal de recogida</label>
+      <select id="origen" name="origen" required><option value="">Elige…</option>
+        <% sucursales.forEach(function (s) { %><option value="<%= s.id %>" <%= String(f.origen) === String(s.id) ? 'selected' : '' %>><%= s.nombre %></option><% }) %>
+      </select></div>
+    <div class="campo"><label for="destino">Sucursal de devolución</label>
+      <select id="destino" name="destino" required><option value="">Elige…</option>
+        <% sucursales.forEach(function (s) { %><option value="<%= s.id %>" <%= String(f.destino) === String(s.id) ? 'selected' : '' %>><%= s.nombre %></option><% }) %>
+      </select></div>
+  </div>
+  <div class="acciones"><button class="btn" type="submit">Buscar disponibilidad</button></div>
+</form>
+
+<% if (resultados) { %>
+<section style="margin-top:28px">
+  <h2>Bicicletas disponibles <span class="muted">(<%= resultados.length %>)</span></h2>
+  <% if (!resultados.length) { %>
+    <div class="card flat">No hay bicicletas disponibles con esos criterios. Prueba otro horario, otro tipo de bicicleta u otra sucursal.</div>
+  <% } else { %>
+    <% if (!user) { %>
+      <div class="flash warn">Para reservar necesitas <a href="/login">iniciar sesión</a> o <a href="/registro">crear una cuenta</a>. Tu búsqueda no se pierde: vuelve a esta página al terminar.</div>
+    <% } else if (user.rol !== 'CLIENTE') { %>
+      <div class="flash warn">Solo las cuentas de cliente pueden crear reservas en línea. Esta vista es de consulta.</div>
+    <% } %>
+    <form method="post" action="/reservar/cotizar" data-selector-bicis>
+      <input type="hidden" name="inicio" value="<%= f.inicio %>">
+      <input type="hidden" name="fin" value="<%= f.fin %>">
+      <input type="hidden" name="tipo" value="<%= f.tipo %>">
+      <input type="hidden" name="origen" value="<%= f.origen %>">
+      <input type="hidden" name="destino" value="<%= f.destino %>">
+      <div class="grid cols-2">
+        <% resultados.forEach(function (b) { %>
+        <label class="bici-opcion">
+          <input type="checkbox" name="bicis" value="<%= b.id_bicicleta %>" <%= (user && user.rol === 'CLIENTE') ? '' : 'disabled' %>>
+          <span class="info">
+            <strong><%= b.nombre_tipo %> · <%= b.marca %> <%= b.modelo %></strong><br>
+            <span class="muted">Color <%= b.color %> · Talla <%= b.talla_cuadro %> · Rodada <%= b.rodada %><% if (b.autonomia_km) { %> · ⚡ <%= b.autonomia_km %> km de autonomía<% } %> · <%= b.codigo_inventario %></span>
+          </span>
+          <span class="costo"><%= b.costo != null ? money(b.costo) : '—' %></span>
+        </label>
+        <% }) %>
+      </div>
+      <p class="muted" style="margin-top:10px">El costo mostrado es por esas fechas (ya incluye temporada alta si aplica). Puedes elegir hasta 5 bicicletas.</p>
+      <% if (user && user.rol === 'CLIENTE') { %>
+      <div class="acciones"><button class="btn" type="submit" data-enviar>Continuar con la cotización</button><span class="muted" data-contador>0 de 5 seleccionadas</span></div>
+      <% } %>
+    </form>
+  <% } %>
+</section>
+<% } %>
+<%- include('partials/footer') %>

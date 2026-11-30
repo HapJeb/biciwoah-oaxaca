@@ -1,0 +1,27 @@
+<%- include('partials/header') %>
+<h1>Administración</h1>
+<%- include('partials/admin_nav') %>
+<div class="grid cols-2">
+  <section>
+    <h2 style="margin-top:0">Temporadas altas</h2>
+    <div class="tabla-wrap"><table><thead><tr><th>Temporada</th><th>Fechas</th><th class="num">Incremento</th><th></th></tr></thead><tbody>
+      <% if (!temporadas.length) { %><tr><td colspan="4" class="muted">Sin temporadas registradas.</td></tr><% } %>
+      <% temporadas.forEach(function (t) { %><tr><td><strong><%= t.nombre_temporada %></strong></td><td><%= t.ini %> → <%= t.fin %></td><td class="num">+<%= t.porcentaje_incremento %> %</td><td><a class="btn chico claro" href="/admin/temporadas?editar=<%= t.id %>">Editar</a></td></tr><% }) %>
+    </tbody></table></div>
+    <p class="muted">El incremento se aplica a las reservas cuya fecha de inicio cae dentro de la temporada (RN-07). Las reservas ya creadas conservan su monto.</p>
+  </section>
+  <section class="card">
+    <h2 style="margin-top:0"><%= sel ? 'Editar «' + sel.nombre_temporada + '»' : 'Nueva temporada' %></h2>
+    <%- include('partials/errores', { errores: errores }) %>
+    <form method="post" action="<%= sel ? '/admin/temporadas/' + sel.id : '/admin/temporadas' %>" class="stack" novalidate>
+      <div class="campo"><label for="nombre_temporada">Nombre</label><input id="nombre_temporada" name="nombre_temporada" maxlength="60" value="<%= v.nombre_temporada %>" required></div>
+      <div class="campo"><label for="porcentaje_incremento">Incremento (%)</label><input id="porcentaje_incremento" name="porcentaje_incremento" inputmode="decimal" value="<%= v.porcentaje_incremento %>" required></div>
+      <div class="fila">
+        <div class="campo"><label for="fecha_inicio">Inicio</label><input id="fecha_inicio" name="fecha_inicio" type="date" value="<%= v.fecha_inicio %>" required></div>
+        <div class="campo"><label for="fecha_fin">Fin</label><input id="fecha_fin" name="fecha_fin" type="date" value="<%= v.fecha_fin %>" required></div>
+      </div>
+      <div class="acciones"><button class="btn" type="submit"><%= sel ? 'Guardar cambios' : 'Crear temporada' %></button><% if (sel) { %><a class="btn claro" href="/admin/temporadas">Cancelar</a><% } %></div>
+    </form>
+  </section>
+</div>
+<%- include('partials/footer') %>

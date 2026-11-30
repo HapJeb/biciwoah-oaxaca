@@ -1,0 +1,50 @@
+<%- include('partials/header') %>
+<h1>Administración</h1>
+<%- include('partials/admin_nav') %>
+<p><a href="/admin/bicicletas">← Bicicletas</a></p>
+<h2><%= b.codigo_inventario %> · <%= b.nombre_tipo %> <%= b.marca %> <%= b.modelo %> <span class="badge badge-warn"><%= b.estado %></span></h2>
+<p class="muted">Ubicación actual: <%= b.sucursal %></p>
+<%- include('partials/errores', { errores: errores }) %>
+<div class="grid cols-2">
+  <section class="card">
+    <h3 style="margin-top:0">Datos de la bicicleta</h3>
+    <form method="post" action="/admin/bicicletas/<%= b.id_bicicleta %>" class="stack" novalidate>
+      <%- include('partials/bici_campos') %>
+      <button class="btn" type="submit">Guardar cambios</button>
+    </form>
+  </section>
+  <section>
+    <div class="card">
+      <h3 style="margin-top:0">Cambio manual de estado</h3>
+      <% if (b.estado === 'En renta') { %>
+        <p class="muted">La bicicleta está en renta; su estado cambia al registrar la devolución.</p>
+      <% } else { %>
+      <form method="post" action="/admin/bicicletas/<%= b.id_bicicleta %>/estado" class="stack" novalidate>
+        <div class="campo"><label for="estado">Nuevo estado</label>
+          <select id="estado" name="estado"><% estados.forEach(function (e) { if (e.nombre_estado !== 'En renta' && e.nombre_estado !== b.estado) { %><option value="<%= e.nombre_estado %>"><%= e.nombre_estado %></option><% } }) %></select></div>
+        <div class="campo"><label for="motivo">Motivo (obligatorio)</label><input id="motivo" name="motivo" maxlength="240" minlength="5" required></div>
+        <button class="btn sec" type="submit" data-confirmar="¿Cambiar el estado de la bicicleta?">Cambiar estado</button>
+      </form>
+      <% } %>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <h3 style="margin-top:0">Historial de estados</h3>
+      <div class="tabla-wrap"><table><thead><tr><th>Fecha</th><th>Cambio</th><th>Responsable</th><th>Motivo</th></tr></thead><tbody>
+        <% historial.forEach(function (h) { %><tr><td><%= h.fecha %></td><td><%= h.anterior || '—' %> → <strong><%= h.nuevo %></strong></td><td><%= h.responsable %></td><td><%= h.justificacion || '' %></td></tr><% }) %>
+      </tbody></table></div>
+    </div>
+  </section>
+</div>
+<div class="grid cols-2" style="margin-top:18px">
+  <section><h3>Últimas revisiones</h3>
+    <div class="tabla-wrap"><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Resultado</th><th>Empleado</th></tr></thead><tbody>
+      <% if (!revisiones.length) { %><tr><td colspan="4" class="muted">Sin revisiones.</td></tr><% } %>
+      <% revisiones.forEach(function (r) { %><tr><td><%= r.fecha %></td><td><%= r.tipo_revision.charAt(0) + r.tipo_revision.slice(1).toLowerCase() %></td><td><span class="badge <%= r.resultado_global === 'APROBADA' ? 'badge-disponible' : (r.resultado_global === 'FALLA' ? 'badge-error' : 'badge-warn') %>"><%= r.resultado_global === 'CON_AJUSTES' ? 'Con ajustes' : r.resultado_global.charAt(0) + r.resultado_global.slice(1).toLowerCase() %></span></td><td><%= r.empleado %></td></tr><% }) %>
+    </tbody></table></div></section>
+  <section><h3>Órdenes de mantenimiento</h3>
+    <div class="tabla-wrap"><table><thead><tr><th>Orden</th><th>Tipo</th><th>Periodo</th><th class="num">Costo</th><th>Estado</th></tr></thead><tbody>
+      <% if (!ordenes.length) { %><tr><td colspan="5" class="muted">Sin órdenes.</td></tr><% } %>
+      <% ordenes.forEach(function (o) { %><tr><td><a href="/taller/orden/<%= o.id_mantenimiento %>">#<%= o.id_mantenimiento %></a></td><td><%= o.tipo_mantenimiento === 'CORRECTIVO' ? 'Correctivo' : 'Preventivo' %></td><td><%= o.inicio %><%= o.fin ? ' – ' + o.fin : '' %></td><td class="num"><%= money(o.costo_total) %></td><td><%= o.estado_orden === 'EN_PROCESO' ? 'En proceso' : (o.estado_orden === 'FINALIZADO' ? 'Reparada' : 'Irreparable') %></td></tr><% }) %>
+    </tbody></table></div></section>
+</div>
+<%- include('partials/footer') %>

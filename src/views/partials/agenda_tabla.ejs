@@ -1,0 +1,22 @@
+<% if (!rows.length) { %><p class="agenda-vacia"><%= vacio %></p><% } else { %>
+<div class="tabla-wrap"><table>
+  <thead><tr><th>Folio</th><th>Cliente</th><th>Horario</th><th><%= tipo === 'devolucion' ? 'Recogió en' : 'Devuelve en' %></th><th class="num">Bicis</th><th>Estado</th><th></th></tr></thead>
+  <tbody>
+  <% rows.forEach(function (x) { %>
+    <tr>
+      <td><span class="folio" style="font-size:.95rem"><%= x.folio %></span></td>
+      <td><%= x.cliente %><br><span class="muted"><%= x.pais_origen %></span></td>
+      <td><%= x.inicio_txt %> → <%= x.fin_txt %></td>
+      <td><%= tipo === 'devolucion' ? x.sucursal_origen : x.sucursal_destino %></td>
+      <td class="num"><%= x.num_bicis %></td>
+      <td><span class="badge badge-<%= x.estado_reserva.toLowerCase() %>"><%= estadoReserva(x.estado_reserva) %></span><% if (x.con_retraso) { %> <span class="badge badge-error">Con retraso</span><% } %></td>
+      <td>
+        <% if (x.estado_reserva === 'CONFIRMADA' && tipo !== 'devolucion') { %><a class="btn chico" href="/mostrador/entrega/<%= encodeURIComponent(x.folio) %>">Entregar</a><% } %>
+        <% if (x.estado_reserva === 'EN_CURSO' && tipo === 'devolucion') { %><a class="btn chico sec" href="/mostrador/devolucion/<%= encodeURIComponent(x.folio) %>">Devolución</a><% } %>
+        <a class="btn chico claro" href="/mis-reservas/<%= encodeURIComponent(x.folio) %>">Ver</a>
+      </td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table></div>
+<% } %>

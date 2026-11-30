@@ -1,0 +1,11 @@
+<% var emojis = { 'Urbana': '🚲', 'Montaña': '⛰️', 'Ruta': '🏁', 'Eléctrica': '⚡', 'Tándem': '👫', 'Infantil': '🧒' }; %>
+<article class="card tipo-card">
+  <div class="foto"><% if (t.foto) { %><img src="<%= t.foto %>" alt="<%= t.nombre_tipo %>" loading="lazy"><% } else { %><span aria-hidden="true"><%= emojis[t.nombre_tipo] || '🚲' %></span><% } %></div>
+  <h3><%= t.nombre_tipo %><% if (t.es_electrica === 'S') { %> <span class="badge badge-warn">Asistencia eléctrica</span><% } %></h3>
+  <p><%= t.descripcion %></p>
+  <p class="muted">Ideal para: <%= t.uso_sugerido %><br>Recomendada: <%= t.edad_estatura_rec %></p>
+  <% if (t.precio_hora != null) { %>
+    <p class="precio"><%= money(t.precio_hora) %> <small>por hora</small> · <%= money(t.precio_dia) %> <small>por día</small></p>
+    <p class="muted">Depósito en garantía: <%= money(t.deposito_garantia) %> · <%= t.unidades %> unidades reservables</p>
+  <% } else { %><p class="muted">Tarifa por confirmar.</p><% } %>
+</article>

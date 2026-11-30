@@ -1,0 +1,11 @@
+<%- include('partials/header') %>
+<h1>Administración</h1>
+<%- include('partials/admin_nav') %>
+<h2>Nueva bicicleta</h2>
+<%- include('partials/errores', { errores: errores }) %>
+<form method="post" action="/admin/bicicletas" class="card stack" novalidate style="max-width:820px">
+  <%- include('partials/bici_campos') %>
+  <p class="muted">Se registra con el estado «Disponible» y queda anotada en el historial.</p>
+  <div class="acciones"><button class="btn" type="submit">Registrar bicicleta</button><a class="btn claro" href="/admin/bicicletas">Cancelar</a></div>
+</form>
+<%- include('partials/footer') %>

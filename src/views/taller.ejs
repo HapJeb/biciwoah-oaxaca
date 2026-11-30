@@ -1,0 +1,68 @@
+<%- include('partials/header') %>
+<h1>Taller</h1>
+<p class="acciones" style="margin-top:0"><a class="btn" href="/taller/orden/nueva">Nueva orden de mantenimiento</a></p>
+
+<% if (sinOrden.length) { %>
+<section style="margin-top:22px">
+  <h2>Bicicletas en mantenimiento sin orden abierta</h2>
+  <div class="tabla-wrap"><table>
+    <thead><tr><th>Bicicleta</th><th>Sucursal</th><th>Puntos con falla</th><th></th></tr></thead>
+    <tbody><% sinOrden.forEach(function (b) { %>
+      <tr><td><strong><%= b.codigo_inventario %></strong><br><span class="muted"><%= b.nombre_tipo %> · <%= b.marca %> <%= b.modelo %></span></td><td><%= b.sucursal %></td>
+        <td><%= b.puntos_falla || '—' %></td><td><a class="btn chico" href="/taller/orden/nueva?bici=<%= b.id_bicicleta %>">Abrir orden</a></td></tr>
+    <% }) %></tbody>
+  </table></div>
+</section>
+<% } %>
+
+<section style="margin-top:22px">
+  <h2>Órdenes en proceso <span class="muted">(<%= abiertas.length %>)</span></h2>
+  <% if (!abiertas.length) { %><p class="agenda-vacia">No hay órdenes abiertas.</p><% } else { %>
+  <div class="tabla-wrap"><table>
+    <thead><tr><th>Orden</th><th>Bicicleta</th><th>Tipo</th><th>Inicio</th><th>Mecánico</th><th>Trabajo</th><th></th></tr></thead>
+    <tbody><% abiertas.forEach(function (o) { %>
+      <tr><td>#<%= o.id_mantenimiento %></td><td><strong><%= o.codigo_inventario %></strong><br><span class="muted"><%= o.nombre_tipo %> · <%= o.sucursal %></span></td>
+        <td><%= o.tipo_mantenimiento === 'CORRECTIVO' ? 'Correctivo' : 'Preventivo' %></td><td><%= o.inicio_txt %></td><td><%= o.mecanico %></td><td><%= o.descripcion_trabajo %></td>
+        <td><a class="btn chico sec" href="/taller/orden/<%= o.id_mantenimiento %>">Seguimiento / cerrar</a></td></tr>
+    <% }) %></tbody>
+  </table></div>
+  <% } %>
+</section>
+
+<% if (otras.length) { %>
+<section style="margin-top:22px">
+  <h2>En revisión o fuera de servicio</h2>
+  <div class="tabla-wrap"><table>
+    <thead><tr><th>Bicicleta</th><th>Sucursal</th><th>Estado</th></tr></thead>
+    <tbody><% otras.forEach(function (b) { %><tr><td><strong><%= b.codigo_inventario %></strong> <span class="muted"><%= b.nombre_tipo %></span></td><td><%= b.sucursal %></td><td><span class="badge badge-warn"><%= b.estado %></span></td></tr><% }) %></tbody>
+  </table></div>
+</section>
+<% } %>
+
+<section style="margin-top:22px">
+  <h2>Revisión periódica pendiente (más de 15 días) <span class="muted">(<%= alerta.length %>)</span></h2>
+  <% if (!alerta.length) { %><p class="agenda-vacia">Toda la flota tiene revisión periódica al día.</p><% } else { %>
+  <div class="tabla-wrap"><table>
+    <thead><tr><th>Bicicleta</th><th>Sucursal</th><th>Estado</th><th>Última revisión periódica</th><th class="num">Días</th><th></th></tr></thead>
+    <tbody><% alerta.forEach(function (b) { %>
+      <tr><td><strong><%= b.codigo_inventario %></strong> <span class="muted"><%= b.nombre_tipo %></span></td><td><%= b.sucursal_actual %></td><td><%= b.estado %></td>
+        <td><%= b.ultima || 'Nunca' %></td><td class="num"><%= b.dias == null ? '—' : b.dias %></td>
+        <td><% if (b.estado !== 'En renta') { %><a class="btn chico" href="/taller/revision/<%= b.id_bicicleta %>">Registrar revisión</a><% } else { %><span class="muted">En renta</span><% } %></td></tr>
+    <% }) %></tbody>
+  </table></div>
+  <% } %>
+</section>
+
+<section style="margin-top:22px">
+  <h2>Últimas órdenes cerradas</h2>
+  <% if (!cerradas.length) { %><p class="agenda-vacia">Aún no hay órdenes cerradas.</p><% } else { %>
+  <div class="tabla-wrap"><table>
+    <thead><tr><th>Orden</th><th>Bicicleta</th><th>Resultado</th><th>Tipo</th><th>Cierre</th><th class="num">Costo</th><th>Trabajo</th></tr></thead>
+    <tbody><% cerradas.forEach(function (o) { %>
+      <tr><td>#<%= o.id_mantenimiento %></td><td><%= o.codigo_inventario %></td><td><span class="badge <%= o.estado_orden === 'FINALIZADO' ? 'badge-disponible' : 'badge-error' %>"><%= o.estado_orden === 'FINALIZADO' ? 'Reparada' : 'Irreparable' %></span></td>
+        <td><%= o.tipo_mantenimiento === 'CORRECTIVO' ? 'Correctivo' : 'Preventivo' %></td><td><%= o.fin_txt %></td><td class="num"><%= money(o.costo_total) %></td><td><%= o.descripcion_trabajo %></td></tr>
+    <% }) %></tbody>
+  </table></div>
+  <% } %>
+</section>
+<%- include('partials/footer') %>

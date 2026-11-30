@@ -1,0 +1,25 @@
+<%- include('partials/header') %>
+<h1>Mis reservas</h1>
+<% if (!reservas.length) { %>
+  <div class="card">Aún no tienes reservas. <a href="/reservar">Reserva tu primera bicicleta</a>.</div>
+<% } else { %>
+<div class="tabla-wrap"><table>
+  <thead><tr><th>Folio</th><th>Estado</th><th>Recoger</th><th>Devolver</th><th class="num">Bicis</th><th class="num">Total</th><th></th></tr></thead>
+  <tbody>
+  <% reservas.forEach(function (r) { %>
+    <tr>
+      <td><span class="folio" style="font-size:1rem"><%= r.folio %></span></td>
+      <td><span class="badge badge-<%= r.estado_reserva.toLowerCase() %>"><%= estadoReserva(r.estado_reserva) %></span></td>
+      <td><%= r.inicio_txt %><br><span class="muted"><%= r.sucursal_origen %></span></td>
+      <td><%= r.fin_txt %><br><span class="muted"><%= r.sucursal_destino %></span></td>
+      <td class="num"><%= r.num_bicis %></td>
+      <td class="num"><%= money(r.monto_total_estimado) %></td>
+      <td><a class="btn chico claro" href="/mis-reservas/<%= encodeURIComponent(r.folio) %>">Ver</a>
+          <% if (r.estado_reserva === 'PENDIENTE_PAGO') { %><a class="btn chico" href="/reservar/pago/<%= encodeURIComponent(r.folio) %>">Pagar</a><% } %></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table></div>
+<% } %>
+<p style="margin-top:16px"><a class="btn" href="/reservar">Nueva reserva</a></p>
+<%- include('partials/footer') %>

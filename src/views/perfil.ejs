@@ -1,0 +1,40 @@
+<%- include('partials/header') %>
+<h1>Mi perfil</h1>
+<div class="grid cols-2">
+  <section class="card">
+    <h2>Mis datos</h2>
+    <%- include('partials/errores', { errores: errores }) %>
+    <dl class="datos" style="margin-bottom:16px">
+      <dt>Nombre</dt><dd><%= p.nombre %> <%= p.apellido_paterno %> <%= p.apellido_materno || '' %></dd>
+      <dt>Correo</dt><dd><%= p.email %></dd>
+      <dt>Identificación</dt><dd><%= p.tipo_identificacion %> · <%= p.numero_identificacion %></dd>
+      <dt>Nacimiento</dt><dd><%= p.nacimiento %></dd>
+      <dt>Miembro desde</dt><dd><%= p.registro %></dd>
+      <dt>Último acceso</dt><dd><%= p.acceso || '—' %></dd>
+    </dl>
+    <form method="post" action="/perfil" class="stack" novalidate>
+      <div class="campo"><label for="telefono">Teléfono</label><input id="telefono" name="telefono" type="tel" maxlength="20" value="<%= p.telefono %>" required></div>
+      <div class="campo"><label for="pais_origen">País de origen</label><input id="pais_origen" name="pais_origen" maxlength="50" value="<%= p.pais_origen %>" required></div>
+      <% if (user.rol === 'CLIENTE') { %>
+      <h3 style="margin-top:18px">Contacto de emergencia</h3>
+      <div class="campo"><label for="contacto_nombre">Nombre completo</label><input id="contacto_nombre" name="contacto_nombre" maxlength="100" value="<%= c ? c.nombre_completo : '' %>" required></div>
+      <div class="fila">
+        <div class="campo"><label for="contacto_parentesco">Parentesco</label><input id="contacto_parentesco" name="contacto_parentesco" maxlength="30" value="<%= c ? c.parentesco : '' %>" required></div>
+        <div class="campo"><label for="contacto_telefono">Teléfono</label><input id="contacto_telefono" name="contacto_telefono" type="tel" maxlength="20" value="<%= c ? c.telefono : '' %>" required></div>
+      </div>
+      <% } %>
+      <button class="btn" type="submit">Guardar cambios</button>
+    </form>
+  </section>
+  <section class="card">
+    <h2>Cambiar contraseña</h2>
+    <%- include('partials/errores', { errores: errPw }) %>
+    <form method="post" action="/perfil/password" class="stack" novalidate>
+      <div class="campo"><label for="actual">Contraseña actual</label><input id="actual" name="actual" type="password" autocomplete="current-password" required></div>
+      <div class="campo"><label for="nueva">Contraseña nueva</label><input id="nueva" name="nueva" type="password" autocomplete="new-password" minlength="8" required><div class="ayuda">Mínimo 8 caracteres, con letras y números.</div></div>
+      <div class="campo"><label for="nueva2">Repite la contraseña nueva</label><input id="nueva2" name="nueva2" type="password" autocomplete="new-password" required></div>
+      <button class="btn sec" type="submit">Actualizar contraseña</button>
+    </form>
+  </section>
+</div>
+<%- include('partials/footer') %>

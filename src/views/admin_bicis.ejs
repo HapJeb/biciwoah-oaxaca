@@ -1,0 +1,24 @@
+<%- include('partials/header') %>
+<h1>Administración</h1>
+<%- include('partials/admin_nav') %>
+<p class="acciones" style="margin-top:0"><a class="btn" href="/admin/bicicletas/nueva">Nueva bicicleta</a></p>
+<form method="get" action="/admin/bicicletas" class="filtros">
+  <div class="campo"><label for="q">Buscar</label><input id="q" name="q" value="<%= f.q %>" placeholder="Código, marca o modelo"></div>
+  <div class="campo"><label for="tipo">Tipo</label><select id="tipo" name="tipo"><option value="">Todos</option><% tipos.forEach(function (t) { %><option value="<%= t.id %>" <%= String(f.tipo) === String(t.id) ? 'selected' : '' %>><%= t.nombre_tipo %></option><% }) %></select></div>
+  <div class="campo"><label for="sucursal">Sucursal</label><select id="sucursal" name="sucursal"><option value="">Todas</option><% sucursales.forEach(function (s) { %><option value="<%= s.id %>" <%= String(f.sucursal) === String(s.id) ? 'selected' : '' %>><%= s.nombre %></option><% }) %></select></div>
+  <div class="campo"><label for="estado">Estado</label><select id="estado" name="estado"><option value="">Todos</option><% estados.forEach(function (e) { %><option value="<%= e.id %>" <%= String(f.estado) === String(e.id) ? 'selected' : '' %>><%= e.nombre_estado %></option><% }) %></select></div>
+  <button class="btn sec" type="submit">Filtrar</button>
+</form>
+<p class="muted"><%= bicis.length %> bicicleta(s).</p>
+<div class="tabla-wrap"><table>
+  <thead><tr><th>Código</th><th>Tipo</th><th>Bicicleta</th><th>Sucursal</th><th>Estado</th><th>Última revisión</th><th></th></tr></thead>
+  <tbody>
+  <% if (!bicis.length) { %><tr><td colspan="7" class="muted">No hay bicicletas con esos filtros.</td></tr><% } %>
+  <% bicis.forEach(function (b) { %>
+    <tr><td><strong><%= b.codigo_inventario %></strong></td><td><%= b.nombre_tipo %></td><td><%= b.marca %> <%= b.modelo %> · <%= b.color %></td><td><%= b.sucursal %></td>
+      <td><span class="badge <%= b.estado === 'Disponible' ? 'badge-disponible' : (b.estado === 'En renta' ? 'badge-en_curso' : 'badge-warn') %>"><%= b.estado %></span></td>
+      <td><%= b.ultima_revision || '—' %></td><td><a class="btn chico claro" href="/admin/bicicletas/<%= b.id_bicicleta %>">Abrir</a></td></tr>
+  <% }) %>
+  </tbody>
+</table></div>
+<%- include('partials/footer') %>

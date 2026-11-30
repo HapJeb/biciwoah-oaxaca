@@ -1,0 +1,25 @@
+<%- include('partials/header') %>
+<p><a href="/taller">← Taller</a></p>
+<h1>Nueva orden de mantenimiento</h1>
+<%- include('partials/errores', { errores: errores }) %>
+<form method="post" action="/taller/orden" class="card stack" novalidate style="max-width:760px">
+  <div class="campo"><label for="id_bicicleta">Bicicleta</label>
+    <select id="id_bicicleta" name="id_bicicleta" required>
+      <option value="">Elige…</option>
+      <% bicis.forEach(function (b) { %><option value="<%= b.id_bicicleta %>" <%= sel === b.id_bicicleta ? 'selected' : '' %>><%= b.codigo_inventario %> · <%= b.nombre_tipo %> (<%= b.estado %>)</option><% }) %>
+    </select></div>
+  <% if (fallas.length) { %>
+    <div class="aviso"><strong>Puntos que originaron la orden (última revisión con falla):</strong>
+      <ul style="margin:6px 0 0"><% fallas.forEach(function (f) { %><li><%= f.nombre_punto %> — <%= f.estado_evaluacion === 'FALLA' ? 'Falla' : 'Requiere ajuste' %><%= f.observacion ? ': ' + f.observacion : '' %></li><% }) %></ul></div>
+  <% } %>
+  <div class="campo"><label for="tipo_mantenimiento">Tipo</label>
+    <select id="tipo_mantenimiento" name="tipo_mantenimiento">
+      <option value="CORRECTIVO" <%= v.tipo_mantenimiento !== 'PREVENTIVO' ? 'selected' : '' %>>Correctivo (por falla)</option>
+      <option value="PREVENTIVO" <%= v.tipo_mantenimiento === 'PREVENTIVO' ? 'selected' : '' %>>Preventivo</option>
+    </select></div>
+  <div class="campo"><label for="descripcion">Trabajo a realizar</label><textarea id="descripcion" name="descripcion" rows="3" maxlength="480" required><%= v.descripcion || '' %></textarea></div>
+  <div class="campo"><label for="refacciones">Refacciones (opcional)</label><input id="refacciones" name="refacciones" maxlength="300" value="<%= v.refacciones || '' %>"></div>
+  <p class="muted">Quedas como mecánico responsable. Si la bicicleta no está en mantenimiento, se cambia su estado automáticamente.</p>
+  <div class="acciones"><button class="btn" type="submit">Abrir orden</button><a class="btn claro" href="/taller">Cancelar</a></div>
+</form>
+<%- include('partials/footer') %>

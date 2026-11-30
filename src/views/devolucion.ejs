@@ -1,0 +1,33 @@
+<%- include('partials/header') %>
+<p><a href="/mostrador">← Mostrador</a></p>
+<h1>Devolución <span class="folio"><%= r.folio %></span></h1>
+<%- include('partials/errores', { errores: errores }) %>
+<section class="card">
+  <dl class="datos">
+    <dt>Cliente</dt><dd><%= r.cliente %> · <%= r.pais_origen %></dd>
+    <dt>Programada</dt><dd><%= r.inicio_txt %> → <strong><%= r.fin_txt %></strong></dd>
+    <dt>Entrega real</dt><dd><%= r.entrega_txt || '—' %> en <%= r.sucursal_origen %></dd>
+    <dt>Devuelve en</dt><dd><%= r.sucursal_destino %></dd>
+    <dt>Depósito retenido</dt><dd><%= money(deposito) %></dd>
+  </dl>
+  <p class="muted" style="margin-bottom:0">Tolerancia de <%= TOLERANCIA %> minutos; después, cada hora o fracción de retraso se cobra a la tarifa por hora más 50 % (RN-12).</p>
+</section>
+
+<form method="post" action="/mostrador/devolucion/<%= encodeURIComponent(r.folio) %>/previsualizar" class="stack" novalidate>
+  <h2 style="margin-top:24px">Revisión de devolución (checklist)</h2>
+  <% bicis.forEach(function (b) { %>
+    <%- include('partials/checklist', { b: b, v: v }) %>
+    <div class="campo" style="margin:-6px 0 18px"><label for="dano_<%= b.id_bicicleta %>">Cargo por daño de <%= b.codigo_inventario %> (MXN, opcional)</label>
+      <input id="dano_<%= b.id_bicicleta %>" name="dano_<%= b.id_bicicleta %>" inputmode="decimal" placeholder="0.00" value="<%= v['dano_' + b.id_bicicleta] || '' %>"></div>
+  <% }) %>
+  <fieldset><legend>Devolución</legend>
+    <div class="fila">
+      <div class="campo"><label for="devolucion_real">Fecha y hora real de devolución</label><input id="devolucion_real" name="devolucion_real" type="datetime-local" value="<%= v.devolucion_real %>" required>
+        <div class="ayuda">Se propone la hora actual; puedes corregirla si el cliente llegó antes.</div></div>
+      <div class="campo"><label for="metodo">Método de pago / devolución</label>
+        <select id="metodo" name="metodo"><% METODOS.forEach(function (m) { %><option value="<%= m %>" <%= v.metodo === m ? 'selected' : '' %>><%= m.charAt(0) + m.slice(1).toLowerCase() %></option><% }) %></select></div>
+    </div>
+  </fieldset>
+  <div class="acciones"><button class="btn" type="submit">Calcular liquidación</button><a class="btn claro" href="/mostrador">Cancelar</a></div>
+</form>
+<%- include('partials/footer') %>

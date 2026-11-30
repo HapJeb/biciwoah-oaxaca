@@ -1,0 +1,90 @@
+<%- include('partials/header') %>
+<h1>Administración</h1>
+<%- include('partials/admin_nav') %>
+<%- include('partials/errores', { errores: errores }) %>
+<form method="get" action="/admin" class="filtros">
+  <div class="campo"><label for="desde">Desde</label><input id="desde" name="desde" type="date" value="<%= desde %>" required></div>
+  <div class="campo"><label for="hasta">Hasta</label><input id="hasta" name="hasta" type="date" value="<%= hasta %>" required></div>
+  <button class="btn sec" type="submit">Actualizar periodo</button>
+</form>
+
+<% if (alerta.length) { %>
+<section class="aviso peligro" role="alert">
+  <strong>⚠ Alerta RN-15: <%= alerta.length %> bicicleta(s) con más de 15 días sin revisión periódica.</strong>
+  <div class="tabla-wrap" style="margin-top:10px;background:#fff"><table>
+    <thead><tr><th>Bicicleta</th><th>Tipo</th><th>Sucursal</th><th>Estado</th><th>Última revisión periódica</th><th class="num">Días sin revisión</th></tr></thead>
+    <tbody><% alerta.forEach(function (b) { %>
+      <tr><td><strong><%= b.codigo_inventario %></strong></td><td><%= b.nombre_tipo %></td><td><%= b.sucursal_actual %></td><td><%= b.estado %></td><td><%= b.ultima || 'Nunca' %></td><td class="num"><%= b.dias == null ? '—' : b.dias %></td></tr>
+    <% }) %></tbody>
+  </table></div>
+  <p class="muted" style="margin:8px 0 0">El personal registra la revisión desde <a href="/taller">Taller</a>.</p>
+</section>
+<% } else { %>
+<section class="aviso">✅ Toda la flota tiene revisión periódica al corriente (RN-15).</section>
+<% } %>
+
+<div class="kpis">
+  <div class="kpi"><b><%= money(kpi.ingresos) %></b><span>Ingresos netos del periodo (cobros − reembolsos)</span></div>
+  <div class="kpi"><b><%= kpi.finalizadas %></b><span>Reservas finalizadas</span></div>
+  <div class="kpi"><b><%= kpi.en_curso %></b><span>Reservas en curso ahora</span></div>
+  <div class="kpi"><b><%= kpi.perdidas %></b><span>Canceladas o no presentadas</span></div>
+</div>
+
+<div class="grid cols-2">
+  <section class="card chart-card"><h3>Ingresos por mes</h3><div class="chart-box"><canvas id="g-mes" role="img" aria-label="Ingresos netos por mes"></canvas></div></section>
+  <section class="card chart-card"><h3>Ingresos por sucursal</h3><div class="chart-box"><canvas id="g-sucursal" role="img" aria-label="Ingresos netos por sucursal de recogida"></canvas></div></section>
+  <section class="card chart-card"><h3>Ingresos por tipo de bicicleta</h3><div class="chart-box"><canvas id="g-tipo" role="img" aria-label="Ingresos por renta según el tipo de bicicleta"></canvas></div></section>
+  <section class="card chart-card"><h3>Ocupación por sucursal</h3><div class="chart-box"><canvas id="g-ocupacion" role="img" aria-label="Porcentaje de la flota rentada por sucursal"></canvas></div></section>
+</div>
+<p class="muted" style="margin-top:8px">Por mes y por sucursal: pagos del periodo menos reembolsos. Por tipo: subtotal de rentas de reservas finalizadas con inicio en el periodo. Ocupación: % de la flota de la sucursal que se rentó al menos una vez.</p>
+
+<h2 style="margin-top:28px">Ingresos</h2>
+<div class="grid cols-3">
+  <div class="tabla-wrap"><table><thead><tr><th>Mes</th><th class="num">Ingresos netos</th></tr></thead><tbody>
+    <% if (!porMes.length) { %><tr><td colspan="2" class="muted">Sin pagos en el periodo.</td></tr><% } %>
+    <% porMes.forEach(function (x) { %><tr><td><%= x.mes %></td><td class="num"><%= money(x.ingresos) %></td></tr><% }) %></tbody></table></div>
+  <div class="tabla-wrap"><table><thead><tr><th>Sucursal</th><th class="num">Ingresos netos</th></tr></thead><tbody>
+    <% if (!porSucursal.length) { %><tr><td colspan="2" class="muted">Sin pagos en el periodo.</td></tr><% } %>
+    <% porSucursal.forEach(function (x) { %><tr><td><%= x.sucursal %></td><td class="num"><%= money(x.ingresos) %></td></tr><% }) %></tbody></table></div>
+  <div class="tabla-wrap"><table><thead><tr><th>Tipo</th><th class="num">Rentas</th><th class="num">Ingresos</th></tr></thead><tbody>
+    <% if (!porTipo.length) { %><tr><td colspan="3" class="muted">Sin rentas finalizadas.</td></tr><% } %>
+    <% porTipo.forEach(function (x) { %><tr><td><%= x.tipo %></td><td class="num"><%= x.rentas %></td><td class="num"><%= money(x.ingresos) %></td></tr><% }) %></tbody></table></div>
+</div>
+
+<h2 style="margin-top:28px">Uso de la flota</h2>
+<div class="grid cols-2">
+  <section class="card chart-card"><h3>5 bicicletas más rentadas</h3><div class="chart-box" style="height:240px"><canvas id="g-rentadas" role="img" aria-label="Las cinco bicicletas más rentadas"></canvas></div></section>
+  <section>
+    <h3 style="margin-top:0">5 bicicletas menos rentadas</h3>
+    <div class="tabla-wrap"><table><thead><tr><th>Bicicleta</th><th>Tipo</th><th class="num">Rentas</th></tr></thead><tbody>
+      <% menosRentadas.forEach(function (x) { %><tr><td><%= x.codigo %></td><td><%= x.tipo %></td><td class="num"><%= x.rentas %></td></tr><% }) %></tbody></table></div>
+    <h3>Ocupación por sucursal</h3>
+    <div class="tabla-wrap"><table><thead><tr><th>Sucursal</th><th class="num">Flota</th><th class="num">Rentadas</th><th class="num">Ocupación</th></tr></thead><tbody>
+      <% ocupacion.forEach(function (x) { %><tr><td><%= x.sucursal %></td><td class="num"><%= x.flota %></td><td class="num"><%= x.rentadas %></td><td class="num"><%= x.ocupacion == null ? '—' : x.ocupacion + ' %' %></td></tr><% }) %></tbody></table></div>
+  </section>
+</div>
+
+<h2 style="margin-top:28px">Fallas y mantenimiento</h2>
+<div class="tabla-wrap"><table><thead><tr><th>Bicicleta</th><th>Tipo</th><th class="num">Fallas en el periodo</th><th class="num">Costo acumulado de mantenimiento</th></tr></thead><tbody>
+  <% if (!fallas.length) { %><tr><td colspan="4" class="muted">Sin fallas ni costos de mantenimiento registrados.</td></tr><% } %>
+  <% fallas.forEach(function (x) { %><tr><td><%= x.codigo %></td><td><%= x.tipo %></td><td class="num"><%= x.fallas %></td><td class="num"><%= money(x.costo_mant) %></td></tr><% }) %></tbody></table></div>
+
+<h2 style="margin-top:28px">Canceladas y no presentadas</h2>
+<div class="tabla-wrap"><table><thead><tr><th>Folio</th><th>Cliente</th><th>Inicio</th><th>Estado</th><th class="num">Total</th><th class="num">Monto retenido</th></tr></thead><tbody>
+  <% if (!perdidas.length) { %><tr><td colspan="6" class="muted">Sin registros en el periodo.</td></tr><% } %>
+  <% perdidas.forEach(function (x) { %><tr><td><%= x.folio %></td><td><%= x.cliente %></td><td><%= x.fecha %></td><td><span class="badge badge-<%= x.estado_reserva.toLowerCase() %>"><%= estadoReserva(x.estado_reserva) %></span></td><td class="num"><%= money(x.monto_total_estimado) %></td><td class="num"><%= money(x.retenido) %></td></tr><% }) %></tbody></table></div>
+
+<h2 style="margin-top:28px">Devoluciones con retraso</h2>
+<div class="tabla-wrap"><table><thead><tr><th>Folio</th><th>Cliente</th><th>Programada</th><th>Real</th><th class="num">Minutos de retraso</th><th class="num">Recargo cobrado</th></tr></thead><tbody>
+  <% if (!retrasos.length) { %><tr><td colspan="6" class="muted">Sin devoluciones con retraso en el periodo.</td></tr><% } %>
+  <% retrasos.forEach(function (x) { %><tr><td><%= x.folio %></td><td><%= x.cliente %></td><td><%= x.programada %></td><td><%= x.devuelta %></td><td class="num"><%= x.minutos %></td><td class="num"><%= money(x.recargo) %></td></tr><% }) %></tbody></table></div>
+
+<h2 style="margin-top:28px">Flota por estado</h2>
+<div class="kpis">
+  <% estados.forEach(function (e) { %><div class="kpi"><b><%= e.total %></b><span><%= e.estado %></span></div><% }) %>
+</div>
+
+<script type="application/json" id="datos-graficas"><%- grafs %></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="/js/reportes.js"></script>
+<%- include('partials/footer') %>

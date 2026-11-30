@@ -1,0 +1,16 @@
+<%- include('partials/header') %>
+<h1>Catálogo y tarifas</h1>
+<p class="muted">Precios en pesos mexicanos (MXN). Se cobran bloques completos de 24 horas a tarifa por día; las horas restantes a tarifa por hora (toda fracción mayor a 15 minutos cuenta como hora completa).</p>
+<% if (temporadas.length) { %>
+<div class="card flat" style="margin:16px 0;border-left:6px solid var(--maiz)">
+  <strong>Temporadas altas:</strong> si tu renta inicia en estas fechas, se aplica un incremento a la tarifa vigente.
+  <ul style="margin:6px 0 0"><% temporadas.forEach(function (t) { %>
+    <li><%= t.nombre_temporada %>: del <%= t.ini %> al <%= t.fin %> (+<%= t.porcentaje_incremento %> %)</li>
+  <% }) %></ul>
+</div>
+<% } %>
+<div class="grid cols-3">
+  <% tipos.forEach(function (t) { %><%- include('partials/tipo_card', { t: t }) %><% }) %>
+</div>
+<p style="margin-top:22px"><a class="btn" href="/reservar">Buscar disponibilidad</a></p>
+<%- include('partials/footer') %>

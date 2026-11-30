@@ -1,0 +1,23 @@
+{
+  "name": "02_portal_web",
+  "version": "1.0.0",
+  "description": "Portal web de BiciWoah Oaxaca (reservas de bicicletas) sobre Oracle Database",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "node --watch src/app.js",
+    "seed": "node scripts/seed_passwords.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^18.0.10",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "oracledb": "^26.0.0"
+  }
+}

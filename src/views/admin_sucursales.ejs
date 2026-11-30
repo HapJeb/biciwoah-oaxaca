@@ -1,0 +1,43 @@
+<%- include('partials/header') %>
+<h1>Administración</h1>
+<%- include('partials/admin_nav') %>
+<div class="grid cols-2">
+  <section>
+    <h2 style="margin-top:0">Sucursales</h2>
+    <div class="tabla-wrap"><table><thead><tr><th>Sucursal</th><th>Dirección</th><th class="num">Bicis</th><th class="num">Personal</th><th></th></tr></thead><tbody>
+      <% sucursales.forEach(function (s) { %><tr><td><strong><%= s.nombre %></strong> <% if (s.activa !== 'S') { %><span class="badge badge-error">Inactiva</span><% } %></td><td><%= s.calle_numero %>, <%= s.barrio_colonia %><br><span class="muted">C.P. <%= s.codigo_postal %> · <%= s.telefono %></span></td>
+        <td class="num"><%= s.bicis %></td><td class="num"><%= s.empleados %></td><td><a class="btn chico claro" href="/admin/sucursales?editar=<%= s.id %>">Editar</a></td></tr><% }) %>
+    </tbody></table></div>
+  </section>
+  <section class="card">
+    <h2 style="margin-top:0"><%= sel ? 'Editar «' + sel.nombre + '»' : 'Nueva sucursal' %></h2>
+    <%- include('partials/errores', { errores: errores }) %>
+    <form method="post" action="<%= sel ? '/admin/sucursales/' + sel.id : '/admin/sucursales' %>" class="stack" novalidate>
+      <div class="campo"><label for="nombre">Nombre</label><input id="nombre" name="nombre" maxlength="50" value="<%= v.nombre %>" required></div>
+      <div class="campo"><label for="calle_numero">Calle y número</label><input id="calle_numero" name="calle_numero" maxlength="100" value="<%= v.calle_numero %>" required></div>
+      <div class="fila">
+        <div class="campo"><label for="barrio_colonia">Barrio o colonia</label><input id="barrio_colonia" name="barrio_colonia" maxlength="50" value="<%= v.barrio_colonia %>" required></div>
+        <div class="campo"><label for="codigo_postal">C.P.</label><input id="codigo_postal" name="codigo_postal" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" value="<%= v.codigo_postal %>" required></div>
+        <div class="campo"><label for="telefono">Teléfono</label><input id="telefono" name="telefono" type="tel" maxlength="20" value="<%= v.telefono %>" required></div>
+      </div>
+      <div class="fila">
+        <div class="campo"><label for="latitud">Latitud</label><input id="latitud" name="latitud" inputmode="decimal" value="<%= v.latitud %>"></div>
+        <div class="campo"><label for="longitud">Longitud</label><input id="longitud" name="longitud" inputmode="decimal" value="<%= v.longitud %>"></div>
+        <div class="campo"><label for="capacidad_maxima">Capacidad máxima</label><input id="capacidad_maxima" name="capacidad_maxima" type="number" min="1" max="9999" value="<%= v.capacidad_maxima %>" required></div>
+      </div>
+      <fieldset><legend>Horario de atención</legend>
+        <% DIAS_ORDEN.forEach(function (d) { var h = horarios[d]; %>
+          <div class="acciones" style="margin:6px 0">
+            <label class="check" style="min-width:130px"><input type="checkbox" name="abre_<%= d %>" <%= h.abre ? 'checked' : '' %>> <%= DIAS_LABEL[d] %></label>
+            <input type="time" name="ap_<%= d %>" value="<%= h.ap %>" aria-label="Apertura <%= DIAS_LABEL[d] %>" style="width:auto"> a
+            <input type="time" name="ci_<%= d %>" value="<%= h.ci %>" aria-label="Cierre <%= DIAS_LABEL[d] %>" style="width:auto">
+          </div>
+        <% }) %>
+        <p class="muted">Desmarca los días que no abre.</p>
+      </fieldset>
+      <label class="check"><input type="checkbox" name="activa" <%= v.activa ? 'checked' : '' %>> Sucursal activa (aparece en el portal y permite reservas)</label>
+      <div class="acciones"><button class="btn" type="submit"><%= sel ? 'Guardar cambios' : 'Crear sucursal' %></button><% if (sel) { %><a class="btn claro" href="/admin/sucursales">Cancelar</a><% } %></div>
+    </form>
+  </section>
+</div>
+<%- include('partials/footer') %>

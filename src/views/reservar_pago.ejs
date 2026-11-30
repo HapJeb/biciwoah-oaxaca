@@ -1,0 +1,32 @@
+<%- include('partials/header') %>
+<h1>Pago del anticipo</h1>
+<p class="muted">Paso 3 de 3 · Pago <strong>simulado</strong> con fines académicos: no se realiza ningún cargo real y solo guardamos los últimos 4 dígitos de la tarjeta.</p>
+<div class="grid cols-2">
+  <section class="card">
+    <h2>Reserva <span class="folio"><%= r.folio %></span></h2>
+    <dl class="datos">
+      <dt>Recoger</dt><dd><%= r.inicio_txt %> · <%= r.sucursal_origen %></dd>
+      <dt>Devolver</dt><dd><%= r.fin_txt %> · <%= r.sucursal_destino %></dd>
+      <dt>Bicicletas</dt><dd><% bicis.forEach(function (b, i) { %><%= i ? ', ' : '' %><%= b.nombre_tipo %> <%= b.marca %> <%= b.modelo %><% }) %></dd>
+    </dl>
+    <div class="totales" style="margin-top:14px">
+      <div><span>Total de la renta</span><span><%= money(r.monto_total_estimado) %></span></div>
+      <div class="grande"><span>Anticipo a pagar ahora (30 %)</span><span><%= money(r.anticipo_requerido) %></span></div>
+    </div>
+    <p class="muted">Tienes la reserva pendiente de pago; si no pagas, no se confirma.</p>
+  </section>
+  <section class="card">
+    <h2>Datos de la tarjeta</h2>
+    <%- include('partials/errores', { errores: errores }) %>
+    <form method="post" action="/reservar/pago/<%= encodeURIComponent(r.folio) %>" class="stack" autocomplete="off" novalidate>
+      <div class="campo"><label for="titular">Nombre del titular</label><input id="titular" name="titular" maxlength="60" value="<%= v.titular || '' %>" required></div>
+      <div class="campo"><label for="numero">Número de tarjeta</label><input id="numero" name="numero" inputmode="numeric" maxlength="23" placeholder="4242 4242 4242 4242" required></div>
+      <div class="fila">
+        <div class="campo"><label for="vencimiento">Vencimiento (MM/AA)</label><input id="vencimiento" name="vencimiento" maxlength="5" placeholder="12/29" value="<%= v.vencimiento || '' %>" required></div>
+        <div class="campo"><label for="cvv">CVV</label><input id="cvv" name="cvv" type="password" inputmode="numeric" maxlength="4" required></div>
+      </div>
+      <button class="btn" type="submit">Pagar <%= money(r.anticipo_requerido) %></button>
+    </form>
+  </section>
+</div>
+<%- include('partials/footer') %>

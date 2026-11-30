@@ -1,0 +1,34 @@
+<%- include('partials/header') %>
+<div class="no-print acciones" style="max-width:820px;margin:0 auto 14px">
+  <button class="btn" type="button" data-imprimir>🖨️ Imprimir / guardar como PDF</button>
+  <a class="btn claro" href="/mis-reservas/<%= encodeURIComponent(r.folio) %>">Volver a la reserva</a>
+</div>
+<article class="comprobante">
+  <div class="cabecera">
+    <div><h1 style="margin:0"><%= brand.tienda %></h1><div class="muted"><%= brand.eslogan %><br>Tel. <%= brand.telefono %> · <%= brand.correo %></div></div>
+    <div style="text-align:right"><div class="muted">Comprobante de reserva</div><div class="folio"><%= r.folio %></div><span class="badge badge-<%= r.estado_reserva.toLowerCase() %>"><%= estadoReserva(r.estado_reserva) %></span></div>
+  </div>
+  <dl class="datos" style="margin-bottom:16px">
+    <dt>Cliente</dt><dd><%= r.cliente %> · <%= r.cliente_email %></dd>
+    <dt>Identificación</dt><dd><%= r.tipo_identificacion %> · <%= r.numero_identificacion %></dd>
+    <dt>Recoger</dt><dd><%= r.inicio_txt %> · <%= r.sucursal_origen %></dd>
+    <dt>Devolver</dt><dd><%= r.fin_txt %> · <%= r.sucursal_destino %></dd>
+    <dt>Temporada</dt><dd><%= r.nombre_temporada ? r.nombre_temporada + ' (+' + r.porcentaje_incremento + ' %)' : 'Regular' %></dd>
+  </dl>
+  <h3>Bicicletas</h3>
+  <table>
+    <thead><tr><th>Bicicleta</th><th>Tipo</th><th class="num">Depósito</th><th class="num">Subtotal</th></tr></thead>
+    <tbody><% bicis.forEach(function (b) { %>
+      <tr><td><%= b.marca %> <%= b.modelo %> · <%= b.color %> (<%= b.codigo_inventario %>)</td><td><%= b.nombre_tipo %></td><td class="num"><%= money(b.deposito_aplicado) %></td><td class="num"><%= money(b.subtotal_bicicleta) %></td></tr>
+    <% }) %></tbody>
+  </table>
+  <div class="totales" style="margin:14px 0">
+    <div><span>Subtotal</span><span><%= money(r.monto_subtotal) %></span></div>
+    <% if (Number(r.monto_incremento_temp) > 0) { %><div><span>Incremento por temporada</span><span><%= money(r.monto_incremento_temp) %></span></div><% } %>
+    <div class="grande"><span>Total estimado</span><span><%= money(r.monto_total_estimado) %></span></div>
+  </div>
+  <h3>Pagos</h3>
+  <%- include('partials/pagos_tabla', { pagos: pagos, CONCEPTOS: CONCEPTOS, EGRESOS: EGRESOS }) %>
+  <p class="muted" style="margin-top:16px">Presenta este comprobante y tu identificación al recoger. Tolerancia de 15 minutos al devolver; después se aplica recargo por hora. Pago simulado con fines académicos. Generado el <%= new Date().toLocaleString('es-MX', { timeZone: 'America/Mexico_City' }) %>.</p>
+</article>
+<%- include('partials/footer') %>

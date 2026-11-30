@@ -1,0 +1,35 @@
+<%- include('partials/header') %>
+<h1>Liquidación <span class="folio"><%= r.folio %></span></h1>
+<p class="muted">Revisa los cargos. Al confirmar se registran los pagos, la revisión de devolución y el estado de las bicicletas.</p>
+<% if (falla.length) { %><div class="aviso peligro"><strong>Falla detectada en <%= falla.join(', ') %>.</strong> Al confirmar, la bicicleta pasa automáticamente a «En mantenimiento» (RN-14) y no podrá rentarse hasta cerrar la orden.</div><% } %>
+<div class="grid cols-2">
+  <section class="card">
+    <h2>Retraso</h2>
+    <dl class="datos">
+      <dt>Programada</dt><dd><%= r.fin_txt %></dd>
+      <dt>Devolución real</dt><dd><%= liq.devReal.replace('T', ' ') %></dd>
+      <dt>Diferencia</dt><dd><%= liq.minutos > 0 ? liq.minutos + ' min de retraso' : (liq.minutos < 0 ? Math.abs(liq.minutos) + ' min antes' : 'a tiempo') %></dd>
+      <dt>Horas a cobrar</dt><dd><%= liq.horasRetraso %> <span class="muted">(tolerancia de <%= 15 %> min)</span></dd>
+    </dl>
+    <div class="tabla-wrap" style="margin-top:14px"><table>
+      <thead><tr><th>Bicicleta</th><th class="num">Recargo</th><th class="num">Daño</th></tr></thead>
+      <tbody><% liq.lineas.forEach(function (l) { %><tr><td><%= l.codigo %></td><td class="num"><%= money(l.recargo) %></td><td class="num"><%= money(l.dano) %></td></tr><% }) %></tbody>
+    </table></div>
+  </section>
+  <section class="card">
+    <h2>Liquidación del depósito</h2>
+    <div class="totales">
+      <div><span>Depósito en garantía</span><span><%= money(liq.deposito) %></span></div>
+      <div><span>− Recargo por retraso</span><span><%= money(liq.recargo) %></span></div>
+      <div><span>− Cargos por daño</span><span><%= money(liq.danos) %></span></div>
+      <div class="grande"><span>Depósito a devolver</span><span><%= money(liq.devolver) %></span></div>
+      <% if (liq.excedente > 0) { %><div style="color:var(--error)"><span>Excedente a cobrar al cliente</span><span><%= money(liq.excedente) %></span></div><% } %>
+    </div>
+  </section>
+</div>
+<form method="post" action="/mostrador/devolucion/<%= encodeURIComponent(r.folio) %>/confirmar" class="acciones" style="margin-top:20px">
+  <% ocultos.forEach(function (kv) { %><input type="hidden" name="<%= kv[0] %>" value="<%= kv[1] %>"><% }) %>
+  <button class="btn" type="submit" data-confirmar="¿Confirmar la devolución y la liquidación?">Confirmar devolución</button>
+  <button class="btn claro" type="button" data-volver>Corregir datos</button>
+</form>
+<%- include('partials/footer') %>

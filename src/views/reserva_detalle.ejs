@@ -1,0 +1,64 @@
+<%- include('partials/header') %>
+<p><a href="<%= user.rol === 'CLIENTE' ? '/mis-reservas' : '/mostrador' %>">← Volver</a></p>
+<h1>Reserva <span class="folio"><%= r.folio %></span> <span class="badge badge-<%= r.estado_reserva.toLowerCase() %>"><%= estadoReserva(r.estado_reserva) %></span></h1>
+<div class="grid cols-2">
+  <section class="card">
+    <h2>Datos de la renta</h2>
+    <dl class="datos">
+      <% if (user.rol !== 'CLIENTE') { %><dt>Cliente</dt><dd><%= r.cliente %> · <%= r.cliente_email %></dd><% } %>
+      <dt>Creada</dt><dd><%= r.creada_txt %></dd>
+      <dt>Recoger</dt><dd><%= r.inicio_txt %> · <%= r.sucursal_origen %></dd>
+      <dt>Devolver</dt><dd><%= r.fin_txt %> · <%= r.sucursal_destino %></dd>
+      <% if (r.entrega_txt) { %><dt>Entrega real</dt><dd><%= r.entrega_txt %></dd><% } %>
+      <% if (r.devolucion_txt) { %><dt>Devolución real</dt><dd><%= r.devolucion_txt %></dd><% } %>
+      <dt>Temporada</dt><dd><%= r.nombre_temporada ? r.nombre_temporada + ' (+' + r.porcentaje_incremento + ' %)' : 'Regular' %></dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>Montos</h2>
+    <div class="totales">
+      <div><span>Subtotal</span><span><%= money(r.monto_subtotal) %></span></div>
+      <% if (Number(r.monto_incremento_temp) > 0) { %><div><span>Incremento por temporada</span><span><%= money(r.monto_incremento_temp) %></span></div><% } %>
+      <div class="grande"><span>Total estimado</span><span><%= money(r.monto_total_estimado) %></span></div>
+      <div><span>Anticipo (30 %)</span><span><%= money(r.anticipo_requerido) %></span></div>
+    </div>
+  </section>
+</div>
+
+<h2 style="margin-top:24px">Bicicletas</h2>
+<div class="tabla-wrap"><table>
+  <thead><tr><th>Bicicleta</th><th>Tipo</th><th class="num">Tarifa/hora</th><th class="num">Tarifa/día</th><th class="num">Depósito</th><th class="num">Subtotal</th></tr></thead>
+  <tbody><% bicis.forEach(function (b) { %>
+    <tr><td><%= b.marca %> <%= b.modelo %> · <%= b.color %><br><span class="muted"><%= b.codigo_inventario %></span></td><td><%= b.nombre_tipo %></td>
+      <td class="num"><%= money(b.precio_hora_aplicado) %></td><td class="num"><%= money(b.precio_dia_aplicado) %></td><td class="num"><%= money(b.deposito_aplicado) %></td><td class="num"><%= money(b.subtotal_bicicleta) %></td></tr>
+  <% }) %></tbody>
+</table></div>
+<p class="muted">Las tarifas mostradas son las vigentes cuando se hizo la reserva; un cambio posterior de tarifas no las modifica.</p>
+
+<h2 style="margin-top:24px">Pagos</h2>
+<%- include('partials/pagos_tabla', { pagos: pagos, CONCEPTOS: CONCEPTOS, EGRESOS: EGRESOS }) %>
+
+<div class="acciones" style="margin-top:20px">
+  <% if (r.estado_reserva === 'PENDIENTE_PAGO' && user.rol === 'CLIENTE') { %>
+    <a class="btn" href="/reservar/pago/<%= encodeURIComponent(r.folio) %>">Pagar anticipo</a>
+  <% } %>
+  <% if (r.estado_reserva !== 'PENDIENTE_PAGO') { %>
+    <a class="btn sec" href="/mis-reservas/<%= encodeURIComponent(r.folio) %>/comprobante">Ver comprobante</a>
+  <% } %>
+  <% if (user.rol !== 'CLIENTE' && r.estado_reserva === 'CONFIRMADA') { %><a class="btn" href="/mostrador/entrega/<%= encodeURIComponent(r.folio) %>">Entregar bicicletas</a><% } %>
+  <% if (user.rol !== 'CLIENTE' && r.estado_reserva === 'EN_CURSO') { %><a class="btn" href="/mostrador/devolucion/<%= encodeURIComponent(r.folio) %>">Registrar devolución</a><% } %>
+</div>
+
+<% if (reembolso && user.rol === 'CLIENTE') { %>
+<section class="card flat" style="margin-top:22px;border-left:6px solid var(--error)">
+  <h2>Cancelar reserva</h2>
+  <% if (pagado > 0) { %>
+    <p>Si cancelas ahora se reembolsa el <strong><%= reembolso.pct %> %</strong> de tu anticipo: <strong><%= money(reembolso.monto) %></strong>.
+    <span class="muted">(100 % con 24 horas o más de anticipación; 50 % con menos.)</span></p>
+  <% } else { %><p>Aún no has pagado, así que no hay cargos que reembolsar.</p><% } %>
+  <form method="post" action="/mis-reservas/<%= encodeURIComponent(r.folio) %>/cancelar" data-confirmar="¿Seguro que quieres cancelar esta reserva? No se puede deshacer.">
+    <button class="btn peligro" type="submit">Cancelar reserva</button>
+  </form>
+</section>
+<% } %>
+<%- include('partials/footer') %>

@@ -1,0 +1,62 @@
+<%- include('partials/header') %>
+<p><a href="/mostrador">← Mostrador</a></p>
+<h1>Entrega <span class="folio"><%= r.folio %></span></h1>
+<%- include('partials/errores', { errores: errores }) %>
+<div class="grid cols-2">
+  <section class="card">
+    <h2>Cliente y renta</h2>
+    <dl class="datos">
+      <dt>Cliente</dt><dd><%= r.cliente %> · <%= r.pais_origen %></dd>
+      <dt>Identificación</dt><dd><strong><%= r.tipo_identificacion %> · <%= r.numero_identificacion %></strong></dd>
+      <dt>Contacto</dt><dd><%= r.cliente_email %> · <%= r.cliente_telefono %></dd>
+      <dt>Horario</dt><dd><%= r.inicio_txt %> → <%= r.fin_txt %></dd>
+      <dt>Devuelve en</dt><dd><%= r.sucursal_destino %></dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>Cobros en mostrador</h2>
+    <div class="totales">
+      <div><span>Total de la renta</span><span><%= money(r.monto_total_estimado) %></span></div>
+      <div><span>Anticipo ya pagado</span><span><%= money(anticipo) %></span></div>
+      <div><span>Saldo de la renta</span><span><%= money(tot.saldo) %></span></div>
+      <div><span>Depósito en garantía</span><span><%= money(tot.deposito) %></span></div>
+      <div class="grande"><span>Total a cobrar ahora</span><span><%= money(tot.total) %></span></div>
+    </div>
+  </section>
+</div>
+
+<% var hayBloqueo = bicis.some(function (b) { return !b.entregable; }); %>
+<% if (hayBloqueo) { %>
+<section class="aviso peligro">
+  <strong>Hay bicicletas que no se pueden entregar.</strong> Reemplázalas por otra del mismo tipo (se conservan tarifa y depósito) y luego realiza la entrega.
+  <% bicis.filter(function (b) { return !b.entregable; }).forEach(function (b) { %>
+    <form method="post" action="/mostrador/entrega/<%= encodeURIComponent(r.folio) %>/reemplazar" class="acciones" style="margin-top:10px">
+      <input type="hidden" name="viejo" value="<%= b.id_bicicleta %>">
+      <span><strong><%= b.codigo_inventario %></strong> (<%= b.nombre_tipo %> · estado: <%= b.estado_actual %> · <%= b.sucursal_actual %>) →</span>
+      <% if (b.alternativas.length) { %>
+        <select name="nuevo" aria-label="Bicicleta de reemplazo" required>
+          <% b.alternativas.forEach(function (a) { %><option value="<%= a.id_bicicleta %>"><%= a.codigo_inventario %> · <%= a.marca %> <%= a.modelo %> · <%= a.color %></option><% }) %>
+        </select>
+        <button class="btn chico" type="submit" data-confirmar="¿Reemplazar la bicicleta?">Reemplazar</button>
+      <% } else { %><span>no hay otra del mismo tipo libre en esta sucursal en ese horario.</span><% } %>
+    </form>
+  <% }) %>
+</section>
+<% } else { %>
+<form method="post" action="/mostrador/entrega/<%= encodeURIComponent(r.folio) %>" class="stack" novalidate>
+  <h2 style="margin-top:24px">Revisión de entrega (checklist)</h2>
+  <p class="muted">Si un punto resulta en <strong>Falla</strong>, la bicicleta pasa a mantenimiento (RN-14) y no se entrega.</p>
+  <% bicis.forEach(function (b) { %><%- include('partials/checklist', { b: b, v: v }) %><% }) %>
+
+  <fieldset><legend>Confirmación y cobro</legend>
+    <div class="fila">
+      <div class="campo"><label for="entrega_real">Fecha y hora real de entrega</label><input id="entrega_real" name="entrega_real" type="datetime-local" value="<%= v.entrega_real %>" required></div>
+      <div class="campo"><label for="metodo">Método de pago (saldo y depósito)</label>
+        <select id="metodo" name="metodo"><% METODOS.forEach(function (m) { %><option value="<%= m %>" <%= v.metodo === m ? 'selected' : '' %>><%= m.charAt(0) + m.slice(1).toLowerCase() %></option><% }) %></select></div>
+    </div>
+    <label class="check"><input type="checkbox" name="identidad" required <%= v.identidad === 'on' ? 'checked' : '' %>> Verifiqué que la identificación (<%= r.tipo_identificacion %> · <%= r.numero_identificacion %>) corresponde a <%= r.cliente %>.</label>
+  </fieldset>
+  <div class="acciones"><button class="btn" type="submit" data-confirmar="¿Confirmar la entrega y registrar el cobro de <%= money(tot.total) %>?">Entregar bicicletas y cobrar <%= money(tot.total) %></button><a class="btn claro" href="/mostrador">Cancelar</a></div>
+</form>
+<% } %>
+<%- include('partials/footer') %>

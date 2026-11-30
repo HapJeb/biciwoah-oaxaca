@@ -1,0 +1,18 @@
+<%- include('partials/header') %>
+<h1>Sucursales y horarios</h1>
+<p class="muted">Puedes recoger en una sucursal y devolver en otra, siempre que lo indiques al reservar.</p>
+<div class="grid cols-3">
+  <% sucursales.forEach(function (s) { %>
+  <article class="card">
+    <h3><%= s.nombre %></h3>
+    <p><%= s.calle_numero %><br><%= s.barrio_colonia %>, C.P. <%= s.codigo_postal %><br>Tel. <%= s.telefono %></p>
+    <% if (s.latitud != null && s.longitud != null) { %>
+      <p><a href="https://www.google.com/maps?q=<%= s.latitud %>,<%= s.longitud %>" target="_blank" rel="noopener">📍 Ver en el mapa</a></p>
+    <% } %>
+    <table aria-label="Horario de <%= s.nombre %>"><tbody>
+      <% s.horarios.forEach(function (h) { %><tr><td><%= h.dia %></td><td class="num"><%= h.texto %></td></tr><% }) %>
+    </tbody></table>
+  </article>
+  <% }) %>
+</div>
+<%- include('partials/footer') %>

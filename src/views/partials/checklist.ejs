@@ -1,0 +1,23 @@
+<fieldset class="checklist">
+  <legend><%= b.codigo_inventario %> · <%= b.nombre_tipo %> <%= b.marca %> <%= b.modelo %> (<%= b.color %>)</legend>
+  <div class="tabla-wrap"><table>
+    <thead><tr><th>Punto de inspección</th><th>Resultado</th><th>Comentario</th></tr></thead>
+    <tbody>
+    <% b.puntos.forEach(function (p) { var nm = 'r_' + b.id_bicicleta + '_' + p.id_punto; var sel = v[nm] || 'CORRECTO'; %>
+      <tr>
+        <td><strong><%= p.nombre_punto %></strong><% if (p.es_critico === 'S') { %> <span class="badge badge-warn">Crítico</span><% } %><br><span class="muted"><%= p.descripcion %></span></td>
+        <td><select name="<%= nm %>" aria-label="<%= p.nombre_punto %> de <%= b.codigo_inventario %>">
+          <% ['CORRECTO', 'REQUIERE_AJUSTE', 'FALLA'].forEach(function (o) { %><option value="<%= o %>" <%= sel === o ? 'selected' : '' %>><%= RESULTADO_LABEL[o] %></option><% }) %>
+        </select></td>
+        <td><input type="text" name="o_<%= b.id_bicicleta %>_<%= p.id_punto %>" maxlength="200" value="<%= v['o_' + b.id_bicicleta + '_' + p.id_punto] || '' %>" aria-label="Comentario de <%= p.nombre_punto %>" placeholder="Opcional (obligatorio si hay falla)"></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <div class="fila" style="margin-top:12px">
+    <% if (b.es_electrica === 'S') { %>
+    <div class="campo"><label for="bat_<%= b.id_bicicleta %>">Batería (%)</label><input id="bat_<%= b.id_bicicleta %>" name="bat_<%= b.id_bicicleta %>" type="number" min="0" max="100" step="1" value="<%= v['bat_' + b.id_bicicleta] || '' %>" required></div>
+    <% } %>
+    <div class="campo"><label for="obsg_<%= b.id_bicicleta %>">Observaciones generales</label><input id="obsg_<%= b.id_bicicleta %>" name="obsg_<%= b.id_bicicleta %>" maxlength="300" value="<%= v['obsg_' + b.id_bicicleta] || '' %>"></div>
+  </div>
+</fieldset>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= titulo ? titulo + ' · ' : '' %><%= brand.tienda %></title>
+  <meta name="description" content="<%= brand.eslogan %>. Renta de bicicletas en Oaxaca de Juárez.">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="papel-picado"></div>
+<header class="site-header">
+  <div class="wrap nav-wrap">
+    <a class="brand" href="/">🚲 <span><%= brand.tienda %></span></a>
+    <button class="nav-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" data-nav-toggle>☰</button>
+    <nav id="main-nav" class="nav" aria-label="Principal">
+      <a href="/catalogo" class="<%= ruta === '/catalogo' ? 'active' : '' %>">Catálogo</a>
+      <a href="/sucursales" class="<%= ruta === '/sucursales' ? 'active' : '' %>">Sucursales</a>
+      <a href="/politicas" class="<%= ruta === '/politicas' ? 'active' : '' %>">Políticas</a>
+      <% if (!user || user.rol === 'CLIENTE') { %><a href="/reservar" class="<%= ruta.indexOf('/reservar') === 0 ? 'active' : '' %>">Reservar</a><% } %>
+      <% if (user && user.rol === 'CLIENTE') { %>
+        <a href="/mis-reservas" class="<%= ruta.indexOf('/mis-reservas') === 0 ? 'active' : '' %>">Mis reservas</a>
+      <% } %>
+      <% if (user && (user.rol === 'EMPLEADO' || user.rol === 'ADMIN')) { %>
+        <a href="/mostrador" class="<%= ruta.indexOf('/mostrador') === 0 ? 'active' : '' %>">Mostrador</a>
+        <a href="/taller" class="<%= ruta.indexOf('/taller') === 0 ? 'active' : '' %>">Taller</a>
+      <% } %>
+      <% if (user && user.rol === 'ADMIN') { %>
+        <a href="/admin" class="<%= ruta.indexOf('/admin') === 0 ? 'active' : '' %>">Administración</a>
+      <% } %>
+      <% if (user) { %>
+        <a href="/perfil" class="<%= ruta === '/perfil' ? 'active' : '' %>">👤 <%= user.nombre %></a>
+        <form method="post" action="/logout"><button class="linklike" type="submit">Salir</button></form>
+      <% } else { %>
+        <a href="/login">Entrar</a>
+        <a href="/registro" class="cta">Crear cuenta</a>
+      <% } %>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="contenido">
+<% if (flash) { %><div class="flash <%= flash.type %>" role="status"><%= flash.text %></div><% } %>

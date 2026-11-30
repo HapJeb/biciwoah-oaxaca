@@ -1,0 +1,43 @@
+<%- include('partials/header') %>
+<p><a href="/taller">← Taller</a></p>
+<h1>Orden #<%= o.id_mantenimiento %> · <%= o.codigo_inventario %></h1>
+<%- include('partials/errores', { errores: errores }) %>
+<div class="grid cols-2">
+  <section class="card">
+    <h2>Detalle</h2>
+    <dl class="datos">
+      <dt>Bicicleta</dt><dd><%= o.nombre_tipo %> · <%= o.marca %> <%= o.modelo %> (estado: <%= o.estado_bici %>)</dd>
+      <dt>Tipo</dt><dd><%= o.tipo_mantenimiento === 'CORRECTIVO' ? 'Correctivo' : 'Preventivo' %></dd>
+      <dt>Inicio</dt><dd><%= o.inicio_txt %></dd>
+      <dt>Mecánico</dt><dd><%= o.mecanico %></dd>
+      <dt>Trabajo</dt><dd><%= o.descripcion_trabajo %></dd>
+      <% if (o.refacciones) { %><dt>Refacciones</dt><dd><%= o.refacciones %></dd><% } %>
+      <dt>Estado</dt><dd><%= o.estado_orden === 'EN_PROCESO' ? 'En proceso' : (o.estado_orden === 'FINALIZADO' ? 'Reparada' : 'Irreparable') %><%= o.fin_txt ? ' · ' + o.fin_txt : '' %></dd>
+      <% if (o.estado_orden !== 'EN_PROCESO') { %><dt>Costo</dt><dd><%= money(o.costo_total) %></dd><% } %>
+    </dl>
+    <% if (fallas.length) { %><h3 style="margin-top:16px">Hallazgos de la revisión de origen</h3>
+      <ul><% fallas.forEach(function (f) { %><li><%= f.nombre_punto %> — <%= f.estado_evaluacion === 'FALLA' ? 'Falla' : 'Requiere ajuste' %><%= f.observacion ? ': ' + f.observacion : '' %></li><% }) %></ul><% } %>
+  </section>
+  <% if (o.estado_orden === 'EN_PROCESO') { %>
+  <section class="card">
+    <h2>Cerrar la orden</h2>
+    <form method="post" action="/taller/orden/<%= o.id_mantenimiento %>/cerrar" class="stack" novalidate>
+      <div class="campo"><label for="resultado">Resultado</label>
+        <select id="resultado" name="resultado">
+          <option value="REPARADA" <%= v.resultado !== 'SIN_REPARACION' ? 'selected' : '' %>>Reparada: vuelve a Disponible</option>
+          <option value="SIN_REPARACION" <%= v.resultado === 'SIN_REPARACION' ? 'selected' : '' %>>Sin reparación</option>
+        </select></div>
+      <div class="campo"><label for="destino">Si no tiene reparación, queda como</label>
+        <select id="destino" name="destino"><option value="Fuera de servicio" <%= v.destino !== 'Dada de baja' ? 'selected' : '' %>>Fuera de servicio (temporal)</option><option value="Dada de baja" <%= v.destino === 'Dada de baja' ? 'selected' : '' %>>Dada de baja (definitiva)</option></select></div>
+      <div class="campo"><label for="trabajo_realizado">Trabajo realizado</label><textarea id="trabajo_realizado" name="trabajo_realizado" rows="3" maxlength="200" required><%= v.trabajo_realizado || '' %></textarea></div>
+      <div class="campo"><label for="refacciones">Refacciones utilizadas</label><input id="refacciones" name="refacciones" maxlength="300" value="<%= v.refacciones || o.refacciones || '' %>"></div>
+      <div class="fila">
+        <div class="campo"><label for="costo_total">Costo total (MXN)</label><input id="costo_total" name="costo_total" inputmode="decimal" placeholder="0.00" value="<%= v.costo_total || '' %>" required></div>
+        <div class="campo"><label for="fecha_fin">Fecha de término</label><input id="fecha_fin" name="fecha_fin" type="date" min="<%= o.inicio_iso %>" max="<%= o.hoy %>" value="<%= v.fecha_fin %>" required></div>
+      </div>
+      <button class="btn" type="submit" data-confirmar="¿Cerrar la orden y actualizar el estado de la bicicleta?">Cerrar orden</button>
+    </form>
+  </section>
+  <% } %>
+</div>
+<%- include('partials/footer') %>

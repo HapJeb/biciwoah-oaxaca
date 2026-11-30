@@ -1,0 +1,49 @@
+<%- include('partials/header') %>
+<h1>Administración</h1>
+<%- include('partials/admin_nav') %>
+<div class="grid cols-2">
+  <section class="card">
+    <h2 style="margin-top:0">Nueva tarifa</h2>
+    <p class="muted">Al cambiar un precio no se sobrescribe: la tarifa anterior se cierra y queda en el historial, y las rentas ya hechas conservan su precio (RN-17).</p>
+    <%- include('partials/errores', { errores: errores }) %>
+    <form method="post" action="/admin/tarifas" class="stack" novalidate>
+      <div class="campo"><label for="id_tipo">Tipo de bicicleta</label><select id="id_tipo" name="id_tipo" required><option value="">Elige…</option>
+        <% tipos.forEach(function (t) { %><option value="<%= t.id %>" <%= String(v.id_tipo) === String(t.id) ? 'selected' : '' %>><%= t.nombre_tipo %></option><% }) %></select></div>
+      <div class="fila">
+        <div class="campo"><label for="precio_hora">Precio por hora</label><input id="precio_hora" name="precio_hora" inputmode="decimal" value="<%= v.precio_hora %>" required></div>
+        <div class="campo"><label for="precio_dia">Precio por día</label><input id="precio_dia" name="precio_dia" inputmode="decimal" value="<%= v.precio_dia %>" required></div>
+        <div class="campo"><label for="deposito_garantia">Depósito en garantía</label><input id="deposito_garantia" name="deposito_garantia" inputmode="decimal" value="<%= v.deposito_garantia %>" required></div>
+      </div>
+      <div class="campo"><label for="desde">Vigente desde</label><input id="desde" name="desde" type="date" min="<%= hoy %>" value="<%= v.desde %>" required>
+        <div class="ayuda">Debe ser hoy o una fecha futura, y al menos 2 días después del inicio de la tarifa vigente.</div></div>
+      <button class="btn" type="submit" data-confirmar="¿Registrar la nueva tarifa? La actual se cerrará un día antes.">Registrar tarifa</button>
+    </form>
+  </section>
+  <section>
+    <h2 style="margin-top:0">Historial de tarifas</h2>
+    <div class="tabla-wrap"><table><thead><tr><th>Tipo</th><th class="num">Hora</th><th class="num">Día</th><th class="num">Depósito</th><th>Vigencia</th></tr></thead><tbody>
+      <% tarifas.forEach(function (t) { %>
+        <tr><td><%= t.nombre_tipo %></td><td class="num"><%= money(t.precio_hora) %></td><td class="num"><%= money(t.precio_dia) %></td><td class="num"><%= money(t.deposito_garantia) %></td>
+          <td><%= t.desde %> → <%= t.hasta || 'sin fin' %> <% if (t.vigente) { %><span class="badge badge-disponible">Vigente</span><% } %></td></tr>
+      <% }) %>
+    </tbody></table></div>
+  </section>
+</div>
+
+<section style="margin-top:28px">
+  <h2>Comprobación RN-17: precios congelados en las rentas</h2>
+  <form method="get" action="/admin/tarifas" class="filtros">
+    <div class="campo"><label for="tipo">Tipo</label><select id="tipo" name="tipo"><option value="">Todos</option><% tipos.forEach(function (t) { %><option value="<%= t.id %>" <%= tipoFiltro === t.id ? 'selected' : '' %>><%= t.nombre_tipo %></option><% }) %></select></div>
+    <button class="btn claro" type="submit">Filtrar</button>
+  </form>
+  <div class="tabla-wrap"><table><thead><tr><th>Reserva</th><th>Fecha</th><th>Bicicleta</th><th class="num">Precio/hora aplicado</th><th class="num">Tarifa/hora hoy</th><th class="num">Precio/día aplicado</th><th class="num">Tarifa/día hoy</th><th></th></tr></thead><tbody>
+    <% if (!rentas.length) { %><tr><td colspan="8" class="muted">Sin rentas registradas.</td></tr><% } %>
+    <% rentas.forEach(function (r) { var cambio = r.hora_actual != null && (Number(r.hora_actual) !== Number(r.precio_hora_aplicado) || Number(r.dia_actual) !== Number(r.precio_dia_aplicado)); %>
+      <tr><td><a href="/mis-reservas/<%= encodeURIComponent(r.folio) %>"><%= r.folio %></a></td><td><%= r.fecha %></td><td><%= r.codigo_inventario %> <span class="muted"><%= r.nombre_tipo %></span></td>
+        <td class="num"><%= money(r.precio_hora_aplicado) %></td><td class="num"><%= r.hora_actual == null ? '—' : money(r.hora_actual) %></td>
+        <td class="num"><%= money(r.precio_dia_aplicado) %></td><td class="num"><%= r.dia_actual == null ? '—' : money(r.dia_actual) %></td>
+        <td><% if (cambio) { %><span class="badge badge-warn">Conserva su precio</span><% } %></td></tr>
+    <% }) %>
+  </tbody></table></div>
+</section>
+<%- include('partials/footer') %>

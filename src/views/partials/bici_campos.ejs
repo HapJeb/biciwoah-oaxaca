@@ -1,0 +1,29 @@
+<div class="fila">
+  <div class="campo"><label for="codigo_inventario">Código de inventario</label><input id="codigo_inventario" name="codigo_inventario" maxlength="7" pattern="[A-Za-z]{3}-[0-9]{3}" placeholder="URB-021" value="<%= v.codigo_inventario %>" required><div class="ayuda">3 letras, guion y 3 dígitos.</div></div>
+  <div class="campo"><label for="numero_serie">Número de serie</label><input id="numero_serie" name="numero_serie" maxlength="50" value="<%= v.numero_serie %>" required></div>
+</div>
+<div class="fila">
+  <div class="campo"><label for="id_tipo">Tipo</label><select id="id_tipo" name="id_tipo" required><option value="">Elige…</option>
+    <% tipos.forEach(function (t) { %><option value="<%= t.id %>" <%= String(v.id_tipo) === String(t.id) ? 'selected' : '' %>><%= t.nombre_tipo %></option><% }) %></select></div>
+  <div class="campo"><label for="id_sucursal">Sucursal</label><select id="id_sucursal" name="id_sucursal" required><option value="">Elige…</option>
+    <% sucursales.forEach(function (s) { %><option value="<%= s.id %>" <%= String(v.id_sucursal) === String(s.id) ? 'selected' : '' %>><%= s.nombre %></option><% }) %></select></div>
+</div>
+<div class="fila">
+  <div class="campo"><label for="marca">Marca</label><input id="marca" name="marca" maxlength="40" value="<%= v.marca %>" required></div>
+  <div class="campo"><label for="modelo">Modelo</label><input id="modelo" name="modelo" maxlength="40" value="<%= v.modelo %>" required></div>
+  <div class="campo"><label for="color">Color</label><input id="color" name="color" maxlength="25" value="<%= v.color %>" required></div>
+</div>
+<div class="fila">
+  <div class="campo"><label for="rodada">Rodada</label><input id="rodada" name="rodada" maxlength="10" placeholder="26, 27.5, 700c" value="<%= v.rodada %>" required></div>
+  <div class="campo"><label for="talla_cuadro">Talla del cuadro</label><input id="talla_cuadro" name="talla_cuadro" maxlength="10" placeholder="M" value="<%= v.talla_cuadro %>" required></div>
+  <div class="campo"><label for="anio">Año</label><input id="anio" name="anio" type="number" min="1990" max="2100" value="<%= v.anio %>" required></div>
+</div>
+<div class="fila">
+  <div class="campo"><label for="fecha_adquisicion">Fecha de adquisición</label><input id="fecha_adquisicion" name="fecha_adquisicion" type="date" value="<%= v.fecha_adquisicion %>" required></div>
+  <div class="campo"><label for="costo_adquisicion">Costo de adquisición (MXN)</label><input id="costo_adquisicion" name="costo_adquisicion" inputmode="decimal" value="<%= v.costo_adquisicion %>" required></div>
+</div>
+<div class="fila">
+  <div class="campo"><label for="autonomia_km">Autonomía (km, solo eléctricas)</label><input id="autonomia_km" name="autonomia_km" type="number" min="1" max="500" value="<%= v.autonomia_km %>"></div>
+  <div class="campo"><label for="capacidad_bateria">Capacidad de batería</label><input id="capacidad_bateria" name="capacidad_bateria" maxlength="30" placeholder="504 Wh" value="<%= v.capacidad_bateria %>"></div>
+</div>
+<div class="campo"><label for="url_fotografia">URL de la fotografía (opcional)</label><input id="url_fotografia" name="url_fotografia" maxlength="255" placeholder="https://… o /img/foto.jpg" value="<%= v.url_fotografia %>"></div>
